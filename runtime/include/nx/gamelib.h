@@ -56,8 +56,7 @@ struct GameLib {
 const GameLib& game_lib();
 // Available to code compiled into wonder_game.dll through the GameLibHost callback.
 uint32_t pc_actions_state();
-// Available to code compiled into wonder_game.dll through the GameLibHost callback.
-uint32_t pc_actions_state();
+
 #if NX_GAME_LIBRARY
 std::string game_lib_path();  // the library game_lib() would load, "" when there is none (the launcher)
 bool probe_game_lib(const std::string& path, std::string& why);  // checks ABI compatibility without keeping it loaded
