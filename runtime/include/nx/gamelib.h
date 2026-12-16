@@ -26,7 +26,7 @@ namespace nx {
 
 // Raised whenever the boundary changes: what the generated code calls, these structs, or the layout of CPU. A library
 // built for another version is refused (the program says to build the game code again) rather than run.
-constexpr uint32_t kGameLibAbi = 2;
+constexpr uint32_t kGameLibAbi = 1;
 
 // Both sides check it: an older or newer cpu.h with the same kGameLibAbi still can't load.
 constexpr uint64_t gamelib_layout() {
@@ -42,7 +42,6 @@ struct GameLibHost {
     uint64_t (*mrs)(CPU& c, uint32_t sysreg);
     void (*msr)(CPU& c, uint32_t sysreg, uint64_t value);
     void (*trace_sp)(CPU& c, uint64_t pc);
-    uint32_t (*pc_actions)();  // independent semantic PC action bitmask; zero when unavailable
 };
 
 struct GameLib {
@@ -54,8 +53,6 @@ struct GameLib {
 
 // The program's side (runtime/src/gamelib.cpp): the modules, from the library or linked in. Fatal if there are none.
 const GameLib& game_lib();
-// Available to code compiled into wonder_game.dll through the GameLibHost callback.
-uint32_t pc_actions_state();
 
 #if NX_GAME_LIBRARY
 std::string game_lib_path();  // the library game_lib() would load, "" when there is none (the launcher)
