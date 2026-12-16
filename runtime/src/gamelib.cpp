@@ -30,7 +30,18 @@ extern const nx::ModuleInfo nx_module_sdk;
 
 namespace nx {
 
+namespace {
+uint32_t pc_actions_from_host() {
+#if defined(_WIN32)
+    return plat::read_pc_actions();
+#else
+    return 0;
+#endif
+}
+}  // namespace
+
 #if !NX_GAME_LIBRARY
+uint32_t pc_actions_state() { return pc_actions_from_host(); }
 
 const GameLib& game_lib() {
     static const GameLib lib = {gamelib_layout(), NX_GAME_NAME, &nx_module_main, &nx_module_sdk};
