@@ -42,6 +42,7 @@ struct GameLibHost {
     uint64_t (*mrs)(CPU& c, uint32_t sysreg);
     void (*msr)(CPU& c, uint32_t sysreg, uint64_t value);
     void (*trace_sp)(CPU& c, uint64_t pc);
+    uint32_t (*pc_actions)();  // independent semantic PC action bitmask; zero when unavailable
 };
 
 struct GameLib {
@@ -53,6 +54,8 @@ struct GameLib {
 
 // The program's side (runtime/src/gamelib.cpp): the modules, from the library or linked in. Fatal if there are none.
 const GameLib& game_lib();
+// Available to code compiled into wonder_game.dll through the GameLibHost callback.
+uint32_t pc_actions_state();
 // Available to code compiled into wonder_game.dll through the GameLibHost callback.
 uint32_t pc_actions_state();
 #if NX_GAME_LIBRARY
