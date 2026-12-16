@@ -27,10 +27,23 @@ jobs:
         with:
           ref: feature/wonder-pc-input
 
-      - name: Set up MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-        with:
-          arch: x64
+      - name: Install LLVM-MinGW
+        shell: pwsh
+        run: |
+          $version = "20261215"
+          $archive = "llvm-mingw-$version-ucrt-x86_64.zip"
+          $url = "https://github.com/mstorsjo/llvm-mingw/releases/download/$version/$archive"
+          $download = Join-Path $env:RUNNER_TEMP $archive
+          Invoke-WebRequest -Uri $url -OutFile $download
+          7z x $download "-o$env:RUNNER_TEMP\llvm-mingw" -y
+          $bin = Join-Path $env:RUNNER_TEMP "llvm-mingw\llvm-mingw-$version-ucrt-x86_64\bin"
+          if (!(Test-Path $bin)) {
+            $bin = (Get-ChildItem (Join-Path $env:RUNNER_TEMP "llvm-mingw") -Directory | Select-Object -First 1).FullName + "\bin"
+          }
+          if (!(Test-Path (Join-Path $bin "x86_64-w64-mingw32-clang++.exe"))) {
+            throw "LLVM-MinGW C++ compiler was not found in $bin"
+          }
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
 
       - name: Install Vulkan SDK
         uses: jakoch/install-vulkan-sdk-action@v1
@@ -45,6 +58,8 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=x86_64-w64-mingw32-clang `
+            -DCMAKE_CXX_COMPILER=x86_64-w64-mingw32-clang++ `
             -DNX_GAME=wonder `
             -DNX_GAME_LIBRARY=ON
 
