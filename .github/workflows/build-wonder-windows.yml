@@ -1,0 +1,74 @@
+name: Build Wonder PC runtime
+
+on:
+  push:
+    branches:
+      - feature/wonder-pc-input
+    paths:
+      - ".github/workflows/build-wonder-windows.yml"
+      - "runtime/**"
+      - "games/wonder/**"
+      - "third_party/**"
+      - "CMakeLists.txt"
+      - "cmake/**"
+      - "VERSION"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/wonder-pc-input
+
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Install Vulkan SDK
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          vulkan_version: 1.4.357.0
+          install_runtime: false
+          cache: true
+          stripdown: true
+
+      - name: Configure runtime (game DLL is not rebuilt)
+        shell: pwsh
+        run: |
+          cmake -S . -B build -G Ninja `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DNX_GAME=wonder `
+            -DNX_GAME_LIBRARY=ON
+
+      - name: Build Windows runtime
+        shell: pwsh
+        run: cmake --build build --config Release --parallel 2
+
+      - name: Stage downloadable files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path artifact | Out-Null
+          Copy-Item build/wonder.exe artifact/
+          if (Test-Path build/wonder-launcher.exe) {
+            Copy-Item build/wonder-launcher.exe artifact/
+          }
+          if (Test-Path build/renhdrum.dll) {
+            Copy-Item build/renhdrum.dll artifact/
+          }
+          Compress-Archive -Path artifact/* -DestinationPath SuperWonders-PC-Keyboard.zip -Force
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: SuperWonders-PC-Keyboard-Windows
+          path: SuperWonders-PC-Keyboard.zip
+          if-no-files-found: error
+          retention-days: 14
