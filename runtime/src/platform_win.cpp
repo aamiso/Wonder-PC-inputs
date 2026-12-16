@@ -49,6 +49,7 @@ static inline std::filesystem::path nx_u8path(std::string_view s) { return std::
 #include "nvn/nvn_vk.h"
 #include "overlay/overlay.h"
 #include "pc_menu_win.h"
+#include "pc_actions.h"
 #include "svc_am.h"
 #include "dualsense_haptics.h"
 #include "switch2/switch2.h"
@@ -60,6 +61,8 @@ void boot();
 }  // namespace nx
 
 namespace nx::plat {
+
+static std::atomic<uint32_t> g_pc_action_state{0};
 
 // ---- memory ---------------------------------------------------------------------------------------------------
 
@@ -2124,6 +2127,13 @@ static PlayerInputs sample_players_uncached() {
     PadState keyboard{};
     const bool focused = g_window && GetForegroundWindow() == g_window;
     auto key_focused = [focused](int vk) { return focused && vk > 0 && (GetAsyncKeyState(vk) & 0x8000); };
+    uint32_t pc_action_state = 0;
+    if (focused && !overlay::wants_keyboard() && !pc_menu_open()) {
+        const auto bindings = pc_actions::default_bindings();
+        for (size_t action = 0; action < pc_actions::kActionCount; ++action)
+            if (key_focused(bindings[action])) pc_action_state |= pc_actions::bit(static_cast<pc_actions::Action>(action));
+    }
+    g_pc_action_state.store(pc_action_state, std::memory_order_relaxed);
     g_fast_forward_down.store(key_focused(g_hotkey_bindings[3].load(std::memory_order_relaxed)), std::memory_order_relaxed);
     if (focused && !overlay::wants_keyboard() && !pc_menu_open()) {
         for (size_t action = 0; action < kPcControlCount; ++action) {
@@ -2349,6 +2359,8 @@ void rumble_player_hd(unsigned player, const float left[4], const float right[4]
     }
 }
 void rumble(float low, float high) { rumble_player(0, low, high); }
+uint32_t read_pc_actions() { return g_pc_action_state.load(std::memory_order_relaxed); }
+
 void read_pad_player(unsigned player, PadState& p) {
     if (player >= 4) return;
     const PlayerInputs inputs = sample_players();
