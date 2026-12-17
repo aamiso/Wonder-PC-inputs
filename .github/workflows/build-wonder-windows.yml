@@ -78,6 +78,16 @@ jobs:
           if (Test-Path build/renhdrum.dll) {
             Copy-Item build/renhdrum.dll artifact/
           }
+          # NX_GAME_LIBRARY=ON links the runtime against LLVM-MinGW's shared C++
+          # runtime. These DLLs are copied beside wonder.exe by CMake and must
+          # ship in the portable archive or Windows cannot load the executable.
+          foreach ($dll in @("libc++.dll", "libunwind.dll")) {
+            $source = Join-Path "build" $dll
+            if (!(Test-Path $source)) {
+              throw "Required runtime dependency is missing: $source"
+            }
+            Copy-Item $source artifact/
+          }
           Compress-Archive -Path artifact/* -DestinationPath SuperWonders-PC-Keyboard.zip -Force
 
       - name: Upload Windows build
