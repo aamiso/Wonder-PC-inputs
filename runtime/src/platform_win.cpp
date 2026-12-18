@@ -829,6 +829,12 @@ static bool parse_pc_settings_file(const std::filesystem::path& ini_path, PcMenu
                 state.hotkey_bindings[size_t(index)] = binding;
         }
     }
+    // Saved settings that still hold the old stock keys move to the PC layout; customized ones are kept.
+    constexpr std::array<int, kPcControlCount> old_keys = {
+        VK_SPACE, VK_SHIFT, 'J', 'K', 'Q', 'E', 'Z', 'C', VK_RETURN, VK_ESCAPE, 'M', 'N',
+        VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN,
+    };
+    if (state.keyboard_bindings == old_keys) state.keyboard_bindings = PcMenuState{}.keyboard_bindings;
     if (game_language_version < 2 && (state.game_language == 8 || state.game_language == 10))
         state.game_language = 0;
     return true;
