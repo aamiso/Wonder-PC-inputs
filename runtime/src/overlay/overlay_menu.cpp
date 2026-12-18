@@ -187,6 +187,12 @@ constexpr const char* kActions[kControlCount] = {
     "A", "B", "X", "Y", "L", "R", "ZL", "ZR", "Plus", "Minus", "L Stick", "R Stick",
     "D-pad Left", "D-pad Up", "D-pad Right", "D-pad Down",
 };
+// What each button does in Wonder, for the Controls rows (kActions stays the plain button name).
+constexpr const char* kActionNames[kControlCount] = {
+    "A: Accept / Switch power", "B: Jump / Back", "X: Emote", "Y: Run / Use power", "L", "R: Spin jump", "ZL: Crouch",
+    "ZR: Spin jump", "Plus: Pause menu", "Minus", "L Stick", "R Stick",
+    "D-pad Left", "D-pad Up", "D-pad Right", "D-pad Down",
+};
 constexpr const char* kPhysical[kControlCount] = {
     "A / Cross", "B / Circle", "X / Square", "Y / Triangle", "LB / L1", "RB / R1", "LT / L2", "RT / R2",
     "Start / +", "Back / -", "L3 / LS", "R3 / RS", "D-pad Left", "D-pad Up", "D-pad Right", "D-pad Down",
@@ -1624,7 +1630,7 @@ void controls(MenuContext& c, const Labels& l) {
         int phys = controller_binding_for_slot(s, size_t(edit_slot), a);
         const int def = default_controller_binding(a, slot_preset);
         char id[128];
-        std::snprintf(id, sizeof id, "%s###pad%zu", a >= 12 ? kInputDirections[lang][a - 12] : kActions[a], a);
+        std::snprintf(id, sizeof id, "%s###pad%zu", a >= 12 ? kInputDirections[lang][a - 12] : kActionNames[a], a);
         if (rows::choice(id, &phys, physical, int(kControlCount), def, translated_desc(desc::pad, lang))) {
             if (edit_slot == 0) {
                 s.controller_bindings[a] = phys;
@@ -1641,7 +1647,7 @@ void controls(MenuContext& c, const Labels& l) {
     rows::section(kHeaders[lang][0]);
     for (size_t a = 0; a < kControlCount; ++a) {
         char id[128];
-        std::snprintf(id, sizeof id, "%s###key%zu", a >= 12 ? kInputDirections[lang][a - 12] : kActions[a], a);
+        std::snprintf(id, sizeof id, "%s###key%zu", a >= 12 ? kInputDirections[lang][a - 12] : kActionNames[a], a);
         const bool waiting = c.capture_action == int(a);
         const char* name = waiting ? t.press_key : c.host.key_name ? c.host.key_name(s.keyboard_bindings[a]) : "?";
         if (rows::action(id, name, translated_desc(desc::key, lang), true, waiting)) c.capture_action = int(a);  // overlay.cpp takes the next key

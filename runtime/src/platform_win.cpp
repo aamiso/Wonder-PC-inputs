@@ -2149,6 +2149,15 @@ static PlayerInputs sample_players_uncached() {
         if (!is_bound('D') && key_focused('D')) keyboard.lx = kStickMax;
         if (!is_bound('W') && key_focused('W')) keyboard.ly = kStickMax;
         if (!is_bound('S') && key_focused('S')) keyboard.ly = -kStickMax;
+        if (!is_bound(VK_RETURN) && key_focused(VK_RETURN)) keyboard.buttons |= kA;  // Enter also accepts
+        // Mouse in the menus: left click = A, right click = B. The menus have no hit-testing, so it cannot point at a button.
+        POINT pt;
+        RECT rc;
+        if (!overlay::wants_mouse() && !g_mouse_gyro.load(std::memory_order_relaxed) && GetCursorPos(&pt) &&
+            ScreenToClient(g_window, &pt) && GetClientRect(g_window, &rc) && PtInRect(&rc, pt)) {
+            if (key_focused(VK_LBUTTON)) keyboard.buttons |= kA;
+            if (key_focused(VK_RBUTTON)) keyboard.buttons |= kB;
+        }
     }
     std::array<int, 4> assignment{};
     bool manual = false;

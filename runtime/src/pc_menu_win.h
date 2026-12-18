@@ -93,9 +93,9 @@ struct PcMenuState {
     int rumble = 100;          // overlay menu: rumble strength, percent
     std::array<int, 4> pad_left_deadzones{16, 16, 16, 16};   // per-pad left stick deadzone, percent (0..34)
     std::array<int, 4> pad_right_deadzones{16, 16, 16, 16};  // per-pad right stick deadzone, percent (0..34)
-    // PC layout, one key per button: Enter=A accept, Space=B jump/back, E=X, Shift=Y run, Esc=Plus pause, Tab=Minus.
+    // PC layout, one key per button: E=A accept (Enter also accepts), Space=B jump/back, F=X emote, Shift=Y run, Esc=Plus pause.
     std::array<int, kPcControlCount> keyboard_bindings = {
-        VK_RETURN, VK_SPACE, 'E', VK_SHIFT, 'Q', 'R', 'Z', 'C', VK_ESCAPE, VK_TAB, 'M', 'N',
+        'E', VK_SPACE, 'F', VK_SHIFT, 'Q', 'R', 'Z', 'C', VK_ESCAPE, VK_TAB, 'M', 'N',
         VK_LEFT, VK_UP, VK_RIGHT, VK_DOWN,
     };
     std::array<int, kPcControlCount> controller_bindings{};
