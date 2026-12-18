@@ -95,6 +95,15 @@ jobs:
           }
           Compress-Archive -Path artifact/* -DestinationPath SuperWonders-PC-Keyboard.zip -Force
 
+      - name: List the package and the DLLs the runtime needs
+        shell: pwsh
+        run: |
+          Get-ChildItem artifact | ForEach-Object { "{0}  {1} bytes" -f $_.Name, $_.Length }
+          foreach ($f in Get-ChildItem artifact -Filter "wonder_runtime_v*.dll") {
+            "--- $($f.Name) imports:"
+            llvm-objdump -p $f.FullName | Select-String "DLL Name"
+          }
+
       - name: Upload Windows build
         uses: actions/upload-artifact@v4
         with:
