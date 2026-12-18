@@ -78,6 +78,11 @@ jobs:
           if (Test-Path build/renhdrum.dll) {
             Copy-Item build/renhdrum.dll artifact/
           }
+          # wonder.exe is only a launcher: it loads the real runtime from the v2 and v3 DLLs.
+          # Without them it fails with "Cannot load the x86-64-v3 runtime (Windows error 126)".
+          $runtimes = @(Get-ChildItem build -Filter "*_runtime_v*.dll")
+          if ($runtimes.Count -ne 2) { throw "Expected the v2 and v3 runtime DLLs in build/, found $($runtimes.Count)" }
+          $runtimes | Copy-Item -Destination artifact/
           # NX_GAME_LIBRARY=ON links the runtime against LLVM-MinGW's shared C++
           # runtime. These DLLs are copied beside wonder.exe by CMake and must
           # ship in the portable archive or Windows cannot load the executable.
